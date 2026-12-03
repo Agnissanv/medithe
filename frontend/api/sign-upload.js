@@ -7,6 +7,21 @@ const SUPABASE_SERVICE_ROLE_KEY = process.env.SUPABASE_SERVICE_ROLE_KEY;
 
 const FORMATS_ACCEPTES = 'jpg,png,webp';
 
+// Une variable collée dans Vercel peut contenir un espace ou un retour à la ligne en fin de valeur, ou des guillemets : la clé
+// secrète est alors fausse sans que ça se voie (Cloudinary répond « Invalid Signature »). On les retire avant tout usage.
+export function nettoyerVariable(valeur) {
+  return String(valeur ?? '').trim().replace(/^(["'])(.*)\1$/s, '$2').trim();
+}
+
+// Réglages Cloudinary lus dans l'environnement, nettoyés. Partagé avec delete-media.js.
+export function lireConfigCloudinary(env = process.env) {
+  return {
+    cloudName: nettoyerVariable(env.CLOUDINARY_CLOUD_NAME || env.VITE_CLOUDINARY_CLOUD_NAME),
+    apiKey: nettoyerVariable(env.CLOUDINARY_API_KEY),
+    apiSecret: nettoyerVariable(env.CLOUDINARY_API_SECRET),
+  };
+}
+
 // Signature Cloudinary : paramètres triés par nom, puis secret, le tout en SHA-1.
 export function signerParametres(parametres, secret) {
   const chaine = Object.keys(parametres).sort().map((cle) => `${cle}=${parametres[cle]}`).join('&');
@@ -24,9 +39,11 @@ export default async function handler(req, res) {
   if (dossier && !/^[a-zA-Z0-9_/-]{1,60}$/.test(dossier)) return res.status(400).json({ error: 'Dossier invalide' });
   if (nomPersonnalise && !/^[a-zA-Z0-9_-]{1,100}$/.test(nomPersonnalise)) return res.status(400).json({ error: 'Nom de fichier invalide' });
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const { cloudName, apiKey, apiSecret } = lireConfigCloudinary();
+  // Une longueur inattendue trahit une valeur mal recopiée dans Vercel (le secret fait en général 27 caractères, la clé 15 chiffres).
+  // On n'écrit jamais les valeurs, seulement leur longueur.
+  if (apiSecret && apiSecret.length !== 27) console.warn(`sign-upload : CLOUDINARY_API_SECRET fait ${apiSecret.length} caractères (27 attendus d'habitude)`);
+  if (apiKey && !/^[0-9]{15}$/.test(apiKey)) console.warn(`sign-upload : CLOUDINARY_API_KEY a un format inhabituel (${apiKey.length} caractères, 15 chiffres attendus d'habitude)`);
   if (!SUPABASE_URL || !SUPABASE_PUBLISHABLE_KEY || !SUPABASE_SERVICE_ROLE_KEY || !cloudName || !apiKey || !apiSecret) {
     console.error('sign-upload : variables manquantes sur Vercel');
     return res.status(500).json({ error: "L'envoi d'images n'est pas configuré sur le serveur." });

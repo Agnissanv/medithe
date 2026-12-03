@@ -1,4 +1,5 @@
 import { createClient } from '@supabase/supabase-js';
+import { lireConfigCloudinary } from './sign-upload.js';
 
 const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL;
 const SUPABASE_PUBLISHABLE_KEY = process.env.SUPABASE_PUBLISHABLE_KEY || process.env.VITE_SUPABASE_PUBLISHABLE_KEY;
@@ -41,9 +42,7 @@ export default async function handler(req, res) {
     return res.status(403).json({ error: 'Réservé aux administrateurs' });
   }
 
-  const cloudName = process.env.CLOUDINARY_CLOUD_NAME || process.env.VITE_CLOUDINARY_CLOUD_NAME;
-  const apiKey = process.env.CLOUDINARY_API_KEY;
-  const apiSecret = process.env.CLOUDINARY_API_SECRET;
+  const { cloudName, apiKey, apiSecret } = lireConfigCloudinary();
   if (!cloudName || !apiKey || !apiSecret) {
     console.error('delete-media : variables Cloudinary manquantes sur Vercel');
     return res.status(500).json({ error: "La suppression d'images n'est pas configurée sur le serveur." });
