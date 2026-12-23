@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { Truck, ShieldCheck, Leaf, PhoneCall } from 'lucide-react';
 import ProductGallery from './ProductGallery.jsx';
@@ -14,6 +14,9 @@ export default function ProductDetailContenu({ produit, previsualisation = false
   const epuise = !produit.Disponible || produit.Stock <= 0;
   const enPromo = produit.PrixBarre && produit.PrixBarre > produit.Prix;
   const economie = enPromo ? produit.PrixBarre - produit.Prix : 0;
+  // Une fois la commande passée, la barre « Commander » du bas n'a plus de raison d'être
+  const [produitCommande, setProduitCommande] = useState(null);
+  const marquerCommande = () => setProduitCommande(produit.ID);
 
   return (
     <div className="product-page-fond">
@@ -70,7 +73,7 @@ export default function ProductDetailContenu({ produit, previsualisation = false
                     </p>
                   )}
                   <div style={{ marginTop: '1.2rem' }}>
-                    <InlineOrderForm produit={produit} domId={ID_FORMULAIRE_DEFAUT} previsualisation={previsualisation} />
+                    <InlineOrderForm produit={produit} domId={ID_FORMULAIRE_DEFAUT} previsualisation={previsualisation} onCommande={marquerCommande} />
                   </div>
                 </>
               )}
@@ -87,13 +90,14 @@ export default function ProductDetailContenu({ produit, previsualisation = false
                 produit={produit}
                 formulaireDomId={ID_FORMULAIRE_DEFAUT}
                 previsualisation={previsualisation}
+                onCommande={marquerCommande}
               />
             ))}
           </div>
         </div>
       </div>
 
-      {!epuise && (
+      {!epuise && produitCommande !== produit.ID && (
         <div className="sticky-cta">
           <span className="price-tag">{produit.Prix.toLocaleString('fr-FR')} F CFA</span>
           <button
