@@ -2,13 +2,11 @@ import React from 'react';
 import { Link } from 'react-router-dom';
 import { useCart } from '../context/CartContext.jsx';
 import { optimiserImageCloudinary } from '../utils/cloudinaryOptimize.js';
-import { aDesPacks, prixDeDepart } from '../utils/offres.js';
+import { aDesPacks } from '../utils/offres.js';
 
 export default function ProductCard({ produit }) {
   const { addItem } = useCart();
   const epuise = !produit.Disponible || produit.Stock <= 0;
-
-  const prix = prixDeDepart(produit);
 
   function handleAjouter(e) {
     e.preventDefault(); // empêche le lien de la carte de s'activer
@@ -31,8 +29,8 @@ export default function ProductCard({ produit }) {
         <span className="eyebrow">{produit.Categorie}</span>
         <h3 style={styles.nom}>{produit.Nom}</h3>
         <div style={styles.footer}>
-          <span className="price-tag">{prix.toLocaleString('fr-FR')} F CFA</span>
-          {produit.PrixBarre > prix && (
+          <span className="price-tag">{produit.Prix.toLocaleString('fr-FR')} F CFA</span>
+          {produit.PrixBarre > produit.Prix && (
             <span style={styles.prixBarre}>{produit.PrixBarre.toLocaleString('fr-FR')} F</span>
           )}
         </div>

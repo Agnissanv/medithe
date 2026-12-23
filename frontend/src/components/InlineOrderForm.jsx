@@ -5,7 +5,7 @@ import { trackInitiateCheckout, trackPurchase } from '../utils/tracking.js';
 
 import { telephoneValide, MESSAGE_TELEPHONE } from '../utils/telephone.js';
 
-export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false, onCommande, onPalierChange }) {
+export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false, onCommande }) {
   const paliers = produit.OffresQuantite?.length ? produit.OffresQuantite : null;
   const [quantite, setQuantite] = useState(1);
   const [palierSelectionne, setPalierSelectionne] = useState(paliers ? paliers[0].id : null);
@@ -49,7 +49,6 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
 
   function handlePalierChange(id) {
     setPalierSelectionne(id);
-    onPalierChange?.(id);
     if (codePromoApplique) {
       setCodePromoApplique(null);
       setPromoErreur('Offre modifiée : réappliquez le code.');

@@ -4,7 +4,6 @@ import { Truck, ShieldCheck, Leaf, PhoneCall } from 'lucide-react';
 import ProductGallery from './ProductGallery.jsx';
 import SectionRenderer from './sections/SectionRenderer.jsx';
 import InlineOrderForm from './InlineOrderForm.jsx';
-import { aDesPacks, prixDeDepart } from '../utils/offres.js';
 
 const ID_FORMULAIRE_DEFAUT = 'formulaire-loohoo';
 
@@ -13,13 +12,8 @@ const ID_FORMULAIRE_DEFAUT = 'formulaire-loohoo';
 // previsualisation=true pour désactiver commande réelle + tracking publicitaire).
 export default function ProductDetailContenu({ produit, previsualisation = false }) {
   const epuise = !produit.Disponible || produit.Stock <= 0;
-  // Le prix affiché est celui de l'offre présélectionnée dans le formulaire, livraison comprise s'il y en a une
-  const prix = prixDeDepart(produit);
-  const enPromo = produit.PrixBarre && produit.PrixBarre > prix;
-  const economie = enPromo ? produit.PrixBarre - prix : 0;
-  const [palierChoisi, setPalierChoisi] = useState(null);
-  const palier = aDesPacks(produit) ? produit.OffresQuantite.find((p) => p.id === palierChoisi) : null;
-  const prixBarreBas = palier ? Number(palier.prix) : prix;
+  const enPromo = produit.PrixBarre && produit.PrixBarre > produit.Prix;
+  const economie = enPromo ? produit.PrixBarre - produit.Prix : 0;
   // Une fois la commande passée, la barre « Commander » du bas n'a plus de raison d'être
   const [produitCommande, setProduitCommande] = useState(null);
   const marquerCommande = () => setProduitCommande(produit.ID);
@@ -57,9 +51,8 @@ export default function ProductDetailContenu({ produit, previsualisation = false
 
               <div style={styles.prixLigne}>
                 <span className="price-tag" style={{ fontSize: '1.4rem' }}>
-                  {prix.toLocaleString('fr-FR')} F CFA
+                  {produit.Prix.toLocaleString('fr-FR')} F CFA
                 </span>
-                {aDesPacks(produit) && <span style={{ fontSize: '0.8rem', opacity: 0.7 }}>{produit.OffresQuantite[0].label}</span>}
                 {enPromo && (
                   <div style={styles.prixBarreLigne}>
                     <span style={styles.prixBarre}>{produit.PrixBarre.toLocaleString('fr-FR')} F CFA</span>
@@ -80,7 +73,7 @@ export default function ProductDetailContenu({ produit, previsualisation = false
                     </p>
                   )}
                   <div style={{ marginTop: '1.2rem' }}>
-                    <InlineOrderForm produit={produit} domId={ID_FORMULAIRE_DEFAUT} previsualisation={previsualisation} onCommande={marquerCommande} onPalierChange={setPalierChoisi} />
+                    <InlineOrderForm produit={produit} domId={ID_FORMULAIRE_DEFAUT} previsualisation={previsualisation} onCommande={marquerCommande} />
                   </div>
                 </>
               )}
@@ -107,7 +100,7 @@ export default function ProductDetailContenu({ produit, previsualisation = false
 
       {!epuise && produitCommande !== produit.ID && (
         <div className="sticky-cta">
-          <span className="price-tag">{prixBarreBas.toLocaleString('fr-FR')} F CFA</span>
+          <span className="price-tag">{produit.Prix.toLocaleString('fr-FR')} F CFA</span>
           <button
             className="btn btn-primary"
             style={{ flex: 1, justifyContent: 'center', marginLeft: '1rem' }}
