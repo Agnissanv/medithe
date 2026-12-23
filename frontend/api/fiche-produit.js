@@ -29,11 +29,12 @@ export default async function handler(req, res) {
   try {
     if (SUPABASE_URL && SUPABASE_PUBLISHABLE_KEY && /^[0-9a-f-]{36}$/i.test(id)) {
       const supabase = createClient(SUPABASE_URL, SUPABASE_PUBLISHABLE_KEY);
-      const { data: p } = await supabase.from('produits').select('nom, description, prix, images').eq('id', id).maybeSingle();
+      const { data: p } = await supabase.from('produits').select('nom, description, prix, images, offres_quantite').eq('id', id).maybeSingle();
       if (p) {
         const nom = p.nom.trim().replace(/[.\s]+$/, ''); // pas de point avant le prix
-        const titre = `${nom} : ${nombre(p.prix)} F CFA | MédiThé`;
-        const description = `${p.description ? `${p.description.trim()}. ` : ''}${nombre(p.prix)} F CFA. Livraison à domicile, paiement à la livraison.`;
+        const prix = p.offres_quantite?.[0]?.prix || p.prix; // même prix que sur la fiche
+        const titre = `${nom} : ${nombre(prix)} F CFA | MédiThé`;
+        const description = `${p.description ? `${p.description.trim()}. ` : ''}${nombre(prix)} F CFA. Livraison à domicile, paiement à la livraison.`;
         const photo = p.images?.[0];
         const image = photo?.includes('/upload/')
           ? photo.replace('/upload/', '/upload/f_jpg,q_auto,w_1200,h_630,c_fill,g_auto/')

@@ -21,6 +21,7 @@ export default function Footer() {
           <Link to="/suivi" style={styles.lien}>Suivre ma commande</Link>
           <Link to="/a-propos" style={styles.lien}>À propos</Link>
           <Link to="/panier" style={styles.lien}>Mon panier</Link>
+          <Link to="/confidentialite" style={styles.lien}>Confidentialité</Link>
         </div>
 
         <div>

@@ -1,7 +1,7 @@
 import { supabase } from '../lib/supabaseClient.js';
 
 const STATUTS_EXCLUS_CA = ['Annulé / Rejeté', 'Client oiseau', 'Injoignable', 'Échec de livraison'];
-const COLONNES_CATALOGUE = 'id, nom, description, prix, prix_barre, commission_closer, commission_livreur, categorie, stock, images, disponible, date_ajout';
+const COLONNES_CATALOGUE = 'id, nom, description, prix, prix_barre, commission_closer, commission_livreur, categorie, stock, images, disponible, date_ajout, offres_quantite';
 
 // --- Traduction snake_case (base) -> PascalCase (déjà utilisé partout dans l'app) ---
 function mapProduit(p) {

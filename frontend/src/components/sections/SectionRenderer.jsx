@@ -9,6 +9,7 @@ import InlineOrderForm from '../InlineOrderForm.jsx';
 import OfferCards from './OfferCards.jsx';
 import ProduitsSimilaires from '../ProduitsSimilaires.jsx';
 import { useCart } from '../../context/CartContext.jsx';
+import { aDesPacks } from '../../utils/offres.js';
 
 function estHtmlVide(html) {
   if (!html) return true;
@@ -19,7 +20,7 @@ function estHtmlVide(html) {
 // les sélecteurs/styles qu'il contient (ex: balise <style> non préfixée) ne
 // puissent jamais atteindre le reste de la page (header, formulaire de commande,
 // autres sections) — c'est ce que le texte d'aide de l'admin promet déjà.
-function BlocCodeIsole({ html }) {
+function BlocCodeIsole({ html, commandePassee }) {
   const hoteRef = useRef(null);
   const racineOmbreRef = useRef(null);
 
@@ -32,10 +33,18 @@ function BlocCodeIsole({ html }) {
     racineOmbreRef.current.innerHTML = nettoyerCodePersonnalise(html);
   }, [html]);
 
+  // Commande passée : on retire les boutons fixes « Commander » que le bloc ajoute en bas de l'écran
+  useEffect(() => {
+    if (!commandePassee) return;
+    racineOmbreRef.current?.querySelectorAll('*').forEach((el) => {
+      if (getComputedStyle(el).position === 'fixed') el.style.setProperty('display', 'none', 'important');
+    });
+  }, [html, commandePassee]);
+
   return <div ref={hoteRef} />;
 }
 
-export default function SectionRenderer({ section, produit, formulaireDomId, previsualisation = false, onCommande }) {
+export default function SectionRenderer({ section, produit, formulaireDomId, previsualisation = false, onCommande, commandePassee = false }) {
   switch (section.type) {
     case 'texte':
       // Bloc laissé vide par l'admin (aucun titre, aucun texte) : on n'affiche pas le cadre,
@@ -110,7 +119,7 @@ export default function SectionRenderer({ section, produit, formulaireDomId, pre
       if (estHtmlVide(section.code)) return null;
       return (
         <div className="section-generique">
-          <BlocCodeIsole html={section.code} />
+          <BlocCodeIsole html={section.code} commandePassee={commandePassee} />
         </div>
       );
 
@@ -150,7 +159,7 @@ function OffreSection({ section, produit, formulaireDomId, previsualisation = fa
 
   function handleChoisir() {
     if (previsualisation) return; // sécurité : pas d'ajout panier / navigation réelle en aperçu
-    if (section.cibleType === 'commande') {
+    if (section.cibleType === 'commande' && !aDesPacks(produit)) {
       addItem(produit, 1);
       navigate('/commande');
       return;

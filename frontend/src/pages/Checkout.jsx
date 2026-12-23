@@ -5,7 +5,7 @@ import { api } from '../api/supabaseApi.js';
 import ProductCard from '../components/ProductCard.jsx';
 import { trackInitiateCheckout, trackPurchase } from '../utils/tracking.js';
 
-const TELEPHONE_REGEX = /^[0-9+()\s.-]{8,20}$/;
+import { telephoneValide, MESSAGE_TELEPHONE } from '../utils/telephone.js';
 
 export default function Checkout() {
   const { items, sousTotal, clearCart } = useCart();
@@ -44,7 +44,7 @@ export default function Checkout() {
   function valider() {
     const err = {};
     if (!form.nomComplet.trim()) err.nomComplet = 'Nom requis';
-    if (!TELEPHONE_REGEX.test(form.telephone.trim())) err.telephone = 'Numéro de téléphone invalide';
+    if (!telephoneValide(form.telephone)) err.telephone = MESSAGE_TELEPHONE;
     if (!form.adresse.trim()) err.adresse = 'Adresse de livraison requise';
     setErreurs(err);
     return Object.keys(err).length === 0;
@@ -194,7 +194,8 @@ export default function Checkout() {
             {envoi ? 'Envoi en cours…' : 'Confirmer la commande'}
           </button>
           <p style={{ fontSize: '0.8rem', opacity: 0.7 }}>
-            Aucun paiement n'est demandé maintenant. Le règlement se fait à la livraison.
+            Aucun paiement n'est demandé maintenant. Le règlement se fait à la livraison.{' '}
+            <Link to="/confidentialite" target="_blank" style={{ textDecoration: 'underline' }}>Confidentialité</Link>
           </p>
         </form>
 

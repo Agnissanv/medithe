@@ -3,16 +3,20 @@ import { Link } from 'react-router-dom';
 import { api } from '../api/supabaseApi.js';
 import { trackInitiateCheckout, trackPurchase } from '../utils/tracking.js';
 
-const TELEPHONE_REGEX = /^[0-9+()\s.-]{8,20}$/;
+import { telephoneValide, MESSAGE_TELEPHONE } from '../utils/telephone.js';
 
-export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false, onCommande }) {
+export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false, onCommande, onPalierChange }) {
   const paliers = produit.OffresQuantite?.length ? produit.OffresQuantite : null;
   const [quantite, setQuantite] = useState(1);
   const [palierSelectionne, setPalierSelectionne] = useState(paliers ? paliers[0].id : null);
 
-  useEffect(() => {
-    if (!previsualisation) trackInitiateCheckout([{ id: produit.ID }], produit.Prix);
-  }, []);
+  // « Commande commencée » seulement quand le visiteur touche au formulaire, pas à chaque visite de la fiche
+  const debutSignale = useRef(false);
+  function signalerDebut() {
+    if (previsualisation || debutSignale.current) return;
+    debutSignale.current = true;
+    trackInitiateCheckout([{ id: produit.ID }], montantAvantPromo);
+  }
   const [form, setForm] = useState({ nomComplet: '', telephone: '', adresse: '', note: '' });
   const [erreurs, setErreurs] = useState({});
   const [erreurGlobale, setErreurGlobale] = useState('');
@@ -45,6 +49,7 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
 
   function handlePalierChange(id) {
     setPalierSelectionne(id);
+    onPalierChange?.(id);
     if (codePromoApplique) {
       setCodePromoApplique(null);
       setPromoErreur('Offre modifiée : réappliquez le code.');
@@ -79,7 +84,7 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
   function valider() {
     const err = {};
     if (!form.nomComplet.trim()) err.nomComplet = 'Nom requis';
-    if (!TELEPHONE_REGEX.test(form.telephone.trim())) err.telephone = 'Téléphone invalide';
+    if (!telephoneValide(form.telephone)) err.telephone = MESSAGE_TELEPHONE;
     if (!form.adresse.trim()) err.adresse = 'Adresse requise';
     setErreurs(err);
     return Object.keys(err).length === 0;
@@ -133,7 +138,7 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
   }
 
   return (
-    <form id={domId} onSubmit={handleSubmit} style={styles.form}>
+    <form id={domId} onSubmit={handleSubmit} onFocus={signalerDebut} onChange={signalerDebut} style={styles.form}>
       <h3 style={{ marginTop: 0 }}>{titre || `Commander ${produit.Nom}`}</h3>
 
       {produit.CompteARebours?.actif && (produit.CompteARebours.type === 'boucle' ? produit.CompteARebours.dureeMinutes : produit.CompteARebours.echeance) && (
@@ -244,7 +249,8 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
         {previsualisation ? 'Aperçu — commande désactivée' : envoi ? 'Envoi…' : 'Confirmer la commande'}
       </button>
       <p style={{ fontSize: '0.75rem', opacity: 0.6, textAlign: 'center', marginTop: '0.5rem' }}>
-        Paiement à la livraison, après confirmation téléphonique.
+        Paiement à la livraison, après confirmation téléphonique.{' '}
+        <Link to="/confidentialite" target="_blank" style={{ textDecoration: 'underline' }}>Confidentialité</Link>
       </p>
     </form>
   );
