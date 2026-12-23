@@ -1,4 +1,12 @@
 {
+  "redirects": [
+    {
+      "source": "/:chemin((?!api/).*)",
+      "has": [{ "type": "host", "value": "medithe.vercel.app" }],
+      "destination": "https://medithe.looh-oo.com/:chemin",
+      "permanent": false
+    }
+  ],
   "rewrites": [
     {
       "source": "/produit/:id",
