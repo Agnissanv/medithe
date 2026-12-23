@@ -1,5 +1,7 @@
 import React, { createContext, useContext, useEffect, useState, useRef } from 'react';
 import { trackAddToCart } from '../utils/tracking.js';
+import { api } from '../api/supabaseApi.js';
+import { aDesPacks } from '../utils/offres.js';
 
 const CartContext = createContext(null);
 const STORAGE_KEY = 'medithe_panier';
@@ -20,7 +22,20 @@ export function CartProvider({ children }) {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(items));
   }, [items]);
 
+  // Un panier gardé d'une visite précédente reprend les prix du jour ; les produits à packs, épuisés ou retirés en sortent
+  useEffect(() => {
+    if (!items.length) return;
+    api.getCatalogue().then((catalogue) => {
+      setItems((prev) => prev.flatMap((i) => {
+        const p = catalogue.find((c) => c.ID === i.id);
+        if (!p || !p.Disponible || p.Stock <= 0 || aDesPacks(p)) return [];
+        return [{ ...i, nom: p.Nom, prix: p.Prix, commissionCloser: p.CommissionCloser || 0, commissionLivreur: p.CommissionLivreur || 0 }];
+      }));
+    }).catch(() => {});
+  }, []);
+
   function addItem(produit, quantite = 1) {
+    if (aDesPacks(produit)) return;
     trackAddToCart(produit, quantite);
     setItems((prev) => {
       const existant = prev.find((i) => i.id === produit.ID);
