@@ -35,7 +35,7 @@ function BlocCodeIsole({ html }) {
   return <div ref={hoteRef} />;
 }
 
-export default function SectionRenderer({ section, produit, formulaireDomId, previsualisation = false }) {
+export default function SectionRenderer({ section, produit, formulaireDomId, previsualisation = false, onCommande }) {
   switch (section.type) {
     case 'texte':
       // Bloc laissé vide par l'admin (aucun titre, aucun texte) : on n'affiche pas le cadre,
@@ -117,7 +117,7 @@ export default function SectionRenderer({ section, produit, formulaireDomId, pre
     case 'formulaire_achat':
       return (
         <div className="section-generique">
-          <InlineOrderForm produit={produit} domId={`bloc-${section.id}`} titre={section.titre} previsualisation={previsualisation} />
+          <InlineOrderForm produit={produit} domId={`bloc-${section.id}`} titre={section.titre} previsualisation={previsualisation} onCommande={onCommande} />
         </div>
       );
 

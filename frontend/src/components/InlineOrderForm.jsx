@@ -5,7 +5,7 @@ import { trackInitiateCheckout, trackPurchase } from '../utils/tracking.js';
 
 const TELEPHONE_REGEX = /^[0-9+()\s.-]{8,20}$/;
 
-export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false }) {
+export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', titre, previsualisation = false, onCommande }) {
   const paliers = produit.OffresQuantite?.length ? produit.OffresQuantite : null;
   const [quantite, setQuantite] = useState(1);
   const [palierSelectionne, setPalierSelectionne] = useState(paliers ? paliers[0].id : null);
@@ -110,6 +110,7 @@ export default function InlineOrderForm({ produit, domId = 'formulaire-loohoo', 
       const resultat = await api.createCommande(commande);
       trackPurchase(resultat.numeroCommande, resultat.montantTotal, form.telephone);
       setConfirmation(resultat);
+      onCommande?.();
     } catch (err) {
       setErreurGlobale(err.message || 'Une erreur est survenue.');
     } finally {
